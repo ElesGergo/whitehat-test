@@ -1,0 +1,11 @@
+<ul class="grid">
+  @for (game of games(); track game.id) {
+    <li class="grid__item">
+      <app-game-card
+        [game]="game"
+        [jackpot]="jackpots().get(game.id) ?? null"
+        (play)="play.emit($event)"
+      />
+    </li>
+  }
+</ul>

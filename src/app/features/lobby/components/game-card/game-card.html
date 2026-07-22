@@ -1,0 +1,24 @@
+<article class="card">
+  <img
+    class="card__image"
+    [ngSrc]="game().imageUrl"
+    fill
+    sizes="(max-width: 600px) 45vw, (max-width: 1024px) 30vw, 18vw"
+    [alt]="game().name"
+  />
+
+  @if (jackpot() !== null) {
+    <p class="card__jackpot">
+      {{ jackpot() | currency: 'GBP' : 'symbol' : '1.0-0' }}
+    </p>
+  }
+
+  @if (ribbon(); as kind) {
+    <span class="card__ribbon" [class.card__ribbon--top]="kind === 'top'">{{ kind }}</span>
+  }
+
+  <div class="card__overlay">
+    <h3 class="card__name">{{ game().name }}</h3>
+    <button class="card__play" type="button" (click)="play.emit(game())">Play</button>
+  </div>
+</article>

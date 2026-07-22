@@ -1,0 +1,119 @@
+.nav {
+  position: relative;
+  background: var(--color-ink);
+}
+
+.nav__list {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: var(--lobby-max-width, 1240px);
+  display: flex;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.nav__item {
+  flex: 1 0 auto;
+}
+
+.nav__link {
+  display: block;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-ink-contrast);
+  text-align: center;
+  text-decoration: none;
+  font-size: 1.05rem;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast);
+}
+
+.nav__link:hover {
+  background: rgb(255 255 255 / 10%);
+}
+
+.nav__link--active,
+.nav__link--active:hover {
+  background: var(--color-brand);
+}
+
+.nav__link:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Mobile menu toggle — hidden on larger screens */
+.nav__toggle {
+  display: none;
+  width: 100%;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 0;
+  background: none;
+  color: var(--color-ink-contrast);
+  font-size: 1.05rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nav__toggle:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Burger icon */
+.nav__toggle-icon {
+  position: relative;
+  flex: none;
+  width: 1.25rem;
+  height: 2px;
+  background: currentcolor;
+}
+
+.nav__toggle-icon::before,
+.nav__toggle-icon::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 1.25rem;
+  height: 2px;
+  background: currentcolor;
+}
+
+.nav__toggle-icon::before {
+  top: -6px;
+}
+
+.nav__toggle-icon::after {
+  top: 6px;
+}
+
+@media (max-width: 767px) {
+  .nav__toggle {
+    display: flex;
+  }
+
+  .nav__list {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    flex-direction: column;
+    overflow: visible;
+    background: var(--color-ink);
+    box-shadow: 0 8px 16px rgb(0 0 0 / 35%);
+  }
+
+  .nav__list--open {
+    display: flex;
+  }
+
+  .nav__item {
+    flex: none;
+  }
+
+  .nav__link {
+    text-align: left;
+  }
+}

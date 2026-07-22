@@ -1,0 +1,26 @@
+<h1 class="visually-hidden">Casino Lobby</h1>
+
+<app-category-nav [categories]="store.categories" [selectedId]="store.selectedCategoryId()" />
+
+<main class="content">
+  @switch (store.status()) {
+    @case ('loading') {
+      <app-game-grid-skeleton />
+    }
+    @case ('error') {
+      <app-error-state (retry)="store.loadGames()" />
+    }
+    @default {
+      @if (store.visibleGames().length > 0) {
+        <h2 class="visually-hidden">{{ selectedLabel() }}</h2>
+        <app-game-grid
+          [games]="store.visibleGames()"
+          [jackpots]="store.jackpots()"
+          (play)="onPlay($event)"
+        />
+      } @else {
+        <app-empty-state [categoryLabel]="selectedLabel()" />
+      }
+    }
+  }
+</main>

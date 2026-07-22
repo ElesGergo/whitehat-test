@@ -1,0 +1,30 @@
+<nav class="nav" aria-label="Game categories" (keydown.escape)="closeMenu()">
+  <!-- Mobile: bar showing the current category, opens the menu -->
+  <button
+    type="button"
+    class="nav__toggle"
+    [attr.aria-expanded]="menuOpen()"
+    aria-controls="category-menu"
+    (click)="toggleMenu()"
+  >
+    <span class="nav__toggle-icon" aria-hidden="true"></span>
+    {{ selectedLabel() }}
+  </button>
+
+  <!-- Tab bar on desktop; collapsible panel on mobile -->
+  <ul class="nav__list" id="category-menu" [class.nav__list--open]="menuOpen()">
+    @for (category of categories(); track category.id) {
+      <li class="nav__item">
+        <a
+          class="nav__link"
+          [class.nav__link--active]="category.id === selectedId()"
+          [routerLink]="['/', category.id]"
+          [attr.aria-current]="category.id === selectedId() ? 'page' : null"
+          (click)="closeMenu()"
+        >
+          {{ category.label }}
+        </a>
+      </li>
+    }
+  </ul>
+</nav>
