@@ -1,0 +1,85 @@
+# CI + deployment pipeline.
+#
+# - Every push to main and every PR runs the test suite and a production build.
+# - Pushes to main additionally deploy the build to GitHub Pages.
+#
+# The Pages build uses --base-href=/<repo>/ because the site is served from
+# https://<owner>.github.io/<repo>/. index.html is copied to 404.html so
+# deep links into SPA routes (e.g. /slots) survive a hard refresh — GitHub
+# Pages serves 404.html for unknown paths, which boots the app and lets the
+# Angular router take over.
+
+name: CI & Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Test & build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit & component tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build for GitHub Pages
+        run: npm run build -- --base-href=/${{ github.event.repository.name }}/
+
+      - name: SPA fallback for deep links
+        run: cp dist/whitehat-test/browser/index.html dist/whitehat-test/browser/404.html
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/whitehat-test/browser
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
